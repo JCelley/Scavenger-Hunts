@@ -17,6 +17,9 @@
 //   clue    what the kids read
 //   travel  (optional) shown on the card, e.g. "Car ride. Ask a grown-up to drive!"
 //   task    (optional) something to do on arrival before grabbing the next card
+//   code    (optional) a code to solve, printed in a boxed monospace line under the clue
+//
+// Hunt-level `prep` (optional): a list of things to build or gather, printed on the setup sheet.
 window.HUNT = {
   title: "The Lost Loot of Captain Crumb",
   date: "2026-12-05",

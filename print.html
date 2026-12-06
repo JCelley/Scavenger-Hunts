@@ -66,6 +66,11 @@
   .card .top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
   .card .clue { flex: 1; display: flex; align-items: center; font-size: 17px; line-height: 1.4; margin: 10px 0; }
   .card.dahlia .clue { font-size: 19px; }
+  .card .code { font-family: Consolas, "Courier New", monospace; font-weight: 700; font-size: 18px; letter-spacing: .04em;
+                margin-top: 8px; padding: 6px 8px; border: 1.5px solid var(--ink); border-radius: 6px; white-space: pre-wrap; }
+  ul.prep { margin: 0; padding-left: 0; list-style: none; font-size: 13px; line-height: 1.45; }
+  ul.prep li { display: flex; gap: 8px; margin-bottom: 5px; }
+  ul.prep li::before { content: ""; flex: none; width: 13px; height: 13px; margin-top: 3px; border: 1.5px solid var(--ink); border-radius: 3px; }
   .card .extra { font-size: 13px; border-radius: 6px; padding: 5px 8px; margin-top: 5px; background: #f2f2f5; }
   .card .foot { font-size: 10px; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; }
   .card.cooper { border-left: 6px solid var(--cooper); } .card.dahlia { border-left: 6px solid var(--dahlia); } .card.both { border-left: 6px solid var(--both); }
@@ -129,6 +134,8 @@ function render(hunt) {
     <h1>${esc(hunt.title)}</h1>
     <p class="sub">${esc(hunt.date || "")}${hunt.theme ? " · " + esc(hunt.theme) : ""} · ${hunt.stops.length} stops${hasSplit ? " · has a split" : ""}</p>
 
+    ${hunt.prep?.length ? `<h2>Before you start</h2><ul class="prep">${hunt.prep.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+
     <h2>At the start, hand out</h2>
     <p>${starts.map(c => `<b>Card ${c.label}</b> <span class="badge ${c.track}">${TRACK_LABEL[c.track]}</span>`).join(" &nbsp; ")}</p>
 
@@ -147,7 +154,7 @@ function render(hunt) {
     <h2>Answer key</h2>
     <table>
       <tr><th>#</th><th>Clue</th><th>Answer</th></tr>
-      ${hunt.stops.map((s, i) => `<tr><td class="num">${i + 1}</td><td>${esc(s.clue)}${s.task ? `<div class="note">Task: ${esc(s.task)}</div>` : ""}</td><td><b>${esc(s.place)}</b></td></tr>`).join("")}
+      ${hunt.stops.map((s, i) => `<tr><td class="num">${i + 1}</td><td>${esc(s.clue)}${s.code ? ` <b>${esc(s.code)}</b>` : ""}${s.task ? `<div class="note">Task: ${esc(s.task)}</div>` : ""}</td><td><b>${esc(s.place)}</b></td></tr>`).join("")}
     </table>
   </section>`;
 
@@ -162,7 +169,8 @@ function render(hunt) {
       <li>Read each clue out loud.</li>
       <li>Figure out the place, then go find the next card.</li>
       ${hasSplit ? "<li>If a card has your name on it, it's just for you! Don't help each other on solo cards.</li>" : ""}
-      <li>See a 🚗? Ask a grown-up. They drive!</li>
+      ${hunt.stops.some(s => s.task) ? "<li>See a ⭐? Do the challenge before you grab the next card.</li>" : ""}
+      ${hunt.stops.some(s => s.travel) ? "<li>See a 🚗? Ask a grown-up. They drive!</li>" : ""}
       <li>Check off a box every time you find a card.</li>
     </ol>
     <h2>Loot log</h2>
@@ -179,7 +187,7 @@ function render(hunt) {
   const cardHtml = c => `
     <div class="card ${c.track}">
       <div class="top"><span class="badge ${c.track}">${TRACK_LABEL[c.track]}</span><span>#${c.label}</span></div>
-      <div class="clue">${esc(c.stop.clue)}</div>
+      <div class="clue"><div>${esc(c.stop.clue)}${c.stop.code ? `<div class="code">${esc(c.stop.code)}</div>` : ""}</div></div>
       ${c.stop.travel ? `<div class="extra">🚗 ${esc(c.stop.travel)}</div>` : ""}
       ${c.stop.task ? `<div class="extra">⭐ When you get there: ${esc(c.stop.task)}</div>` : ""}
       <div class="foot"><span>${esc(hunt.title)}</span><span>✂</span></div>

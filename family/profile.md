@@ -5,7 +5,7 @@ Read this before writing any clues. `/debrief` keeps it up to date.
 ## Cooper — age 11
 - Reads independently. Can handle wordplay, puns, anagrams, simple ciphers, logic.
 - On solo legs: harder puzzles (codes, multi-step clues, maps).
-- Likes: _(fill in: interests, favorite things, in-jokes)_
+- Likes: Scouts (has a scout hat). _(add more: interests, favorite things, in-jokes)_
 
 ## Dahlia — age 8
 - Reads short rhyming riddles on her own. Keep sentences short and words concrete.
@@ -19,3 +19,5 @@ Read this before writing any clues. `/debrief` keeps it up to date.
 
 ## Grown-up
 - Sets up the hunt and drives any travel legs.
+- Wants **physical challenges** mixed in, not just riddles: things like a heavily taped box the kids break into with tools, a yarn "laser maze", crawling, or quick fitness tasks. Aim for 2–3 big ones per hunt, plus a few small ⭐ tasks.
+- Likes **book codes**: send a photo of a page, and the code uses LINE–LETTER pairs from one block of text (no headings).

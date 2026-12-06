@@ -28,7 +28,10 @@ Create `hunts/YYYY-MM-DD-short-slug/hunt.js`, using `hunts/_example/hunt.js` as 
 - **Never write where a card is hidden.** `print.html` works that out from the order of the stops.
 - Split by giving stops `track: "cooper"` / `"dahlia"`. Rejoin with a `"both"` stop: its card is printed once for each kid automatically.
 - Travel stops get a `travel` line. For public places, the `spot` must work there: taped somewhere discreet, or "grown-up hands it over". Never anything that leaves litter or needs a stranger's help.
-- Optional `task` for something active to do on arrival.
+- Optional `task` for something active to do on arrival. Include physical challenges (see the profile): box vaults, laser mazes, crawls, fitness tasks. Anything that needs building or gathering goes in the hunt's `prep` list, which prints on the setup sheet.
+- Put codes in the `code` field. It prints in a boxed monospace line, separate from the clue text.
+- Book codes: get a photo of the page, use one block of body text (no headings), LINE–LETTER pairs with letters only, and **decode it with a script** before saving.
+- Safety: tools must fit the kid (kid scissors and pliers for Dahlia). Appliances off, unplugged or cool.
 - The final stop's `place` is where the prize is.
 
 ### Writing clues
