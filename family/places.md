@@ -16,11 +16,17 @@ Mark spots that worked well with ★ and spots to avoid with ✗ (and say why).
 - Under the living room carpet
 - Cooper's scout hat
 - Blender (unplugged)
-- "Robot Building" book next to the couch: good for book codes (page 101)
+- ★ "Robot Building" book next to the couch: good for book codes (page 101)
+- Behind the TV
+
+## Activities that worked
+Props or setups the grown-up can reuse.
+- ★ Taped "vault" box broken open with a kid toolkit (Operation Mischief, outdoor sink)
+- ★ Nerf cup shoot: big printed letters under plastic cups, knock them over to spell the next spot (Operation Mischief, porch)
 
 ## Yard / outside
-- Outdoor sink
-- Screened-in porch swing
+- ★ Outdoor sink
+- ★ Screened-in porch swing (room for the Nerf shoot)
 
 ## The car
 - _(none yet)_

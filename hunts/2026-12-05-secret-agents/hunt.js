@@ -1,7 +1,7 @@
 // Print with: print.html?hunt=2026-12-05-secret-agents
 // Format reference: hunts/_example/hunt.js
 //
-// TODO before printing: choose the prize (it goes on the porch swing).
+// TODO before printing: choose the prize (it goes behind the TV).
 window.HUNT = {
   title: "Operation Mischief",
   date: "2026-12-05",
@@ -13,11 +13,15 @@ window.HUNT = {
   prep: [
     "Laser maze: zigzag yarn or streamers across the laundry room doorway, at different heights. Tape the ends to the door frame.",
     "Agent toolkit: a bag with kid scissors and pliers (plus a butter knife or flathead screwdriver for Cooper). It goes next to the blender.",
-    "Dr. Mischief's vault: a small cardboard box with card 13 inside, taped shut with LOTS of tape (go around every side). It goes in the outdoor sink basin.",
+    "Dr. Mischief's vault: a small cardboard box with card 12 (\"You cracked the vault!\") inside, taped shut with LOTS of tape (go around every side). It goes in the outdoor sink basin.",
     "Safety: printer off and cool, blender unplugged, dishwasher not running, no fire lit.",
     "A bit of tape for the card under the computer table.",
-    "Prize on the porch swing."
+    "Nerf training on the porch: print the big T and V (Props page). Stand some plastic cups upside down on a table or step near the swing. Put the T under one cup, the V under another, and leave the rest empty as decoys. Leave the Nerf blasters and darts by the swing.",
+    "Prize behind the TV (not on the porch swing anymore). Card 16 goes on the swing instead."
   ],
+
+  // Printed on the Props page at this exact size (inches).
+  bigLetters: { letters: "TV", width: 2, height: 3 },
 
   stops: [
     { track: "both", place: "Mud room", spot: "In a coat pocket (adjust to taste)",
@@ -73,8 +77,12 @@ window.HUNT = {
       clue: "Beep boop! Every agent needs gadgets. Find the book about building robots near the couch. Open it to page 101." },
 
     // Book code (verified): page 101, top text block only. Spells PORCH SWING.
-    { track: "both", place: "Screened porch swing", spot: "Prize on the porch swing",
+    { track: "both", place: "Screened porch swing", spot: "On the swing. Nerf blasters and the cup targets set up nearby on the porch.",
       clue: "FINAL CODE! Use the top part of this page (above the big heading). Line 1 starts with \"Realistically.\" Each pair is LINE–LETTER. Count letters only. Skip spaces, numbers and marks.",
-      code: "Word 1:  3-2  3-1  1-1  13-3  13-4\nWord 2:  9-1  8-12  6-7  5-5  9-3" }
+      code: "Word 1:  3-2  3-1  1-1  13-3  13-4\nWord 2:  9-1  8-12  6-7  5-5  9-3" },
+
+    // Added after the first print. Appended at the end so cards 1-15 keep their numbers.
+    { track: "both", place: "Behind the TV", spot: "Prize behind the TV",
+      clue: "AGENT TRAINING! Grab your Nerf blasters and take turns knocking over Dr. Mischief's cups. Some cups hide a secret letter. Put the letters together to name an object, then look BEHIND it! (Aim at cups only. Never at agents!)" }
   ]
 };

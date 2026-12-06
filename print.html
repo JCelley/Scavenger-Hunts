@@ -74,6 +74,12 @@
   .card .extra { font-size: 13px; border-radius: 6px; padding: 5px 8px; margin-top: 5px; background: #f2f2f5; }
   .card .foot { font-size: 10px; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; }
   .card.cooper { border-left: 6px solid var(--cooper); } .card.dahlia { border-left: 6px solid var(--dahlia); } .card.both { border-left: 6px solid var(--both); }
+
+  /* ---------- props (big letters at exact size) ---------- */
+  .letters { display: flex; flex-wrap: wrap; gap: 0.3in; margin-top: 12px; }
+  .letter { border: 1px dashed #9a9aa2; break-inside: avoid; }
+  .letter svg { display: block; width: 100%; height: 100%; }
+  .toolbar input[type=text] { font: inherit; width: 90px; padding: 3px 6px; }
 </style>
 </head>
 <body>
@@ -83,6 +89,8 @@
   <label><input type="checkbox" data-sheet="setup" checked> Setup sheet</label>
   <label><input type="checkbox" data-sheet="mission" checked> Mission sheet</label>
   <label><input type="checkbox" data-sheet="cards" checked> Clue cards</label>
+  <label>only #<input type="text" id="only" placeholder="all"></label>
+  <label id="props-toggle" class="hide"><input type="checkbox" data-sheet="props" checked> Props</label>
   <button onclick="window.print()">Print</button>
 </div>
 <div id="out"></div>
@@ -183,6 +191,22 @@ function render(hunt) {
     </div>
   </section>`;
 
+  // --- props: big letters printed at an exact size ---
+  const bl = hunt.bigLetters;
+  const props = bl?.letters ? `
+  <section class="page" data-sheet="props">
+    <span class="for">Grown-up only</span>
+    <h1>Props</h1>
+    <p class="sub">Cut on the dashed lines. Each letter is ${bl.width || 2}" × ${bl.height || 3}". Print at 100% / "Actual size".</p>
+    <div class="letters">${[...bl.letters].map(ch => `
+      <div class="letter" style="width:${bl.width || 2}in;height:${bl.height || 3}in">
+        <svg viewBox="0 0 200 300" preserveAspectRatio="none"><text x="100" y="278" text-anchor="middle" textLength="176" lengthAdjust="spacingAndGlyphs"
+          font-family="Arial Black, Segoe UI Black, Arial, sans-serif" font-weight="900" font-size="350">${esc(ch)}</text></svg>
+      </div>`).join("")}
+    </div>
+  </section>` : "";
+  document.getElementById("props-toggle").classList.toggle("hide", !props);
+
   // --- clue cards, 6 per page ---
   const cardHtml = c => `
     <div class="card ${c.track}">
@@ -192,11 +216,20 @@ function render(hunt) {
       ${c.stop.task ? `<div class="extra">⭐ When you get there: ${esc(c.stop.task)}</div>` : ""}
       <div class="foot"><span>${esc(hunt.title)}</span><span>✂</span></div>
     </div>`;
+  // "only #" box: print just the listed cards, e.g. "16" or "3, 10a, 16". "10" matches 10a and 10b.
+  const want = document.getElementById("only").value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const shown = want.length ? cards.filter(c => want.includes(c.label) || want.includes(String(c.num))) : cards;
   let cardPages = "";
-  for (let i = 0; i < cards.length; i += 6)
-    cardPages += `<section class="page" data-sheet="cards"><div class="cards">${cards.slice(i, i + 6).map(cardHtml).join("")}</div></section>`;
+  for (let i = 0; i < shown.length; i += 6)
+    cardPages += `<section class="page" data-sheet="cards"><div class="cards">${shown.slice(i, i + 6).map(cardHtml).join("")}</div></section>`;
 
-  out.innerHTML = setup + mission + cardPages;
+  out.innerHTML = setup + mission + props + cardPages;
+  applyToggles();
+}
+
+function applyToggles() {
+  document.querySelectorAll(".toolbar input[type=checkbox]").forEach(cb =>
+    document.querySelectorAll(`[data-sheet="${cb.dataset.sheet}"]`).forEach(p => p.classList.toggle("hide", !cb.checked)));
 }
 
 // Load hunts/<id>/hunt.js via a script tag so this works straight from disk (no server needed).
@@ -210,8 +243,8 @@ else {
   document.head.appendChild(s);
 }
 
-document.querySelectorAll(".toolbar input").forEach(cb => cb.addEventListener("change", () =>
-  document.querySelectorAll(`[data-sheet="${cb.dataset.sheet}"]`).forEach(p => p.classList.toggle("hide", !cb.checked))));
+document.querySelectorAll(".toolbar input[type=checkbox]").forEach(cb => cb.addEventListener("change", applyToggles));
+document.getElementById("only").addEventListener("input", () => { if (window.HUNT) render(window.HUNT); });
 </script>
 </body>
 </html>

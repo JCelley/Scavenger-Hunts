@@ -20,6 +20,11 @@
 //   code    (optional) a code to solve, printed in a boxed monospace line under the clue
 //
 // Hunt-level `prep` (optional): a list of things to build or gather, printed on the setup sheet.
+// Hunt-level `bigLetters` (optional): e.g. { letters: "TV", width: 2, height: 3 } prints each letter
+//   at that exact size in inches on a "Props" page (for letters hidden under cups, on doors, etc.).
+//
+// ADDING A STOP AFTER CARDS ARE PRINTED: append it at the end. Inserting one in the middle renumbers
+// every later card. Use the "only #" box in print.html to print just the new card.
 window.HUNT = {
   title: "The Lost Loot of Captain Crumb",
   date: "2026-12-05",

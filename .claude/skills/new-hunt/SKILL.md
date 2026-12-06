@@ -14,13 +14,15 @@ The goal is speed. The grown-up should go from idea to printing in a few minutes
 - The `debrief.md` files of the last 2–3 hunts in `hunts/`, if any exist
 
 ## 2. Ask, in ONE message (skip anything the user already said)
+**Always ask about theme, places and activities**, even if the profile or learnings suggest answers. The grown-up wants to choose all three every time.
 1. **Theme?** Offer 2–3 ideas, drawn from the kids' interests in the profile when there are any.
-2. **Where?** Which places or rooms, plus any travel stops (park, Grandma's…). "Your pick from the places list" is a fine answer.
-3. **Together or split?** Default: together, with one short split in the middle, if any.
-4. **How long?** Default: about 8 stops and 30–45 minutes.
-5. **Prize?** Plus anything special: a birthday, a friend joining, a password to say at the end.
+2. **Places?** Which rooms or spots, plus any travel stops (park, Grandma's…). Offer a few from `family/places.md`, including ★ ones and ones not used recently. "Your pick" is a fine answer.
+3. **Activities?** Which hands-on challenges and puzzles to include. Offer 3–4 ideas that fit the theme: favorites from the "Activities that worked" list in `family/places.md` plus a new idea or two (box vault, Nerf shoot, laser maze, book code…). Ask what props they have on hand.
+4. **Together or split?** Default: together, with one short split in the middle, if any.
+5. **How long?** Default: about 8 stops and 30–45 minutes.
+6. **Prize?** Plus anything special: a birthday, a friend joining, a password to say at the end.
 
-Use AskUserQuestion when the answers are multiple choice. Don't ask anything the profile or learnings already answer.
+Use AskUserQuestion when the answers are multiple choice (multiSelect for places and activities). Otherwise don't ask what the profile or learnings already answer.
 
 ## 3. Write the hunt
 Create `hunts/YYYY-MM-DD-short-slug/hunt.js`, using `hunts/_example/hunt.js` as the reference for the format. Key rules:
@@ -40,6 +42,7 @@ Create `hunts/YYYY-MM-DD-short-slug/hunt.js`, using `hunts/_example/hunt.js` as 
 - **Cooper solo:** anagrams, simple ciphers (shift, number→letter, reverse), riddles with a double meaning, two-step clues. Check every cipher and anagram letter by letter before saving.
 - Weave the theme into each clue, and keep the intro to 2–3 sentences.
 - Every clue must point to exactly one place. Avoid clues that fit several rooms.
+- **No giveaways.** A stop's `task` and `travel` lines print on the same card as its clue, so they must never name or hint at that stop's `place` (or a prop sitting there). Before saving, check every stop: read clue + task + travel together and make sure the answer isn't in them.
 - Use the kids' names and in-jokes from the profile when there are any.
 
 ## 4. Hand it over
