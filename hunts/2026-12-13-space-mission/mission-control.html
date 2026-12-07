@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mission Control</title>
+<!--
+  Spacewalk console for the hunt in this folder. Open this file in Chrome and press F11 for full screen.
+  It reads the `mission` section of hunt.js (same folder). Works straight from disk, no internet needed.
+  Grown-up keys:  Shift+R = back to the start screen   Shift+S = skip the current step
+                  Shift+C = clear the ✅ ticks (finished spacewalks are remembered on this computer)
+-->
+<style>
+  :root { --bg:#05080f; --panel:#0b1424; --line:#1e3a5f; --text:#d8ecff; --dim:#7f9bbd; --go:#39e07a; --warn:#ffb020; --bad:#ff4d5e; --accent:#4cc3ff; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(circle at 50% 0%, #0d1a33, var(--bg) 70%); color: var(--text);
+         font-family: "Segoe UI", system-ui, sans-serif; font-size: 22px; overflow: hidden; user-select: none; }
+  .mono { font-family: Consolas, "Courier New", monospace; }
+
+  header { display: flex; align-items: center; gap: 24px; padding: 12px 24px; border-bottom: 2px solid var(--line); background: #070d18; }
+  header h1 { font-size: 28px; letter-spacing: .18em; margin: 0; color: var(--accent); }
+  header .mission { color: var(--dim); font-size: 18px; letter-spacing: .1em; text-transform: uppercase; }
+  header .clock { margin-left: auto; font-size: 30px; color: var(--go); }
+  header .crew { font-size: 16px; color: var(--dim); text-align: right; line-height: 1.3; }
+  header .crew b { color: var(--text); }
+
+  main { display: grid; grid-template-columns: 250px 1fr 330px; gap: 18px; padding: 18px 24px; height: calc(100% - 66px); }
+  .panel { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 16px; position: relative; }
+  .panel h2 { margin: 0 0 12px; font-size: 14px; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; }
+
+  /* gauges */
+  .gauges { display: flex; gap: 14px; justify-content: space-around; height: 270px; }
+  .gauge { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); letter-spacing: .1em; }
+  .gauge .tube { width: 40px; flex: 1; border: 2px solid var(--line); border-radius: 10px; position: relative; overflow: hidden; background: #050a14; }
+  .gauge .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--go); transition: height .8s, background .5s; }
+  .gauge .val { font-size: 16px; color: var(--text); }
+  .radar { margin-top: 16px; display: grid; place-items: center; }
+  .radar svg { width: 200px; height: 200px; }
+  .sweep { transform-origin: 100px 100px; animation: spin 3s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .signal { margin-top: 10px; text-align: center; font-size: 16px; color: var(--dim); }
+  .signal b { color: var(--go); }
+
+  /* center console */
+  .console { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .tx { flex: none; }
+  .tx .label { display: inline-block; font-size: 15px; letter-spacing: .15em; color: #001; background: var(--warn); padding: 4px 10px; border-radius: 6px; font-weight: 700; }
+  .tx .text { font-size: 34px; line-height: 1.35; margin-top: 12px; min-height: 2.7em; }
+  .tx .hint { margin-top: 10px; font-size: 20px; color: var(--accent); }
+  .tx .step { position: absolute; top: 16px; right: 18px; font-size: 15px; color: var(--dim); letter-spacing: .1em; }
+  .controls { flex: 1; display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; min-height: 0; }
+  .status { min-height: 1.4em; text-align: center; font-size: 26px; font-weight: 700; }
+  .status.ok { color: var(--go); } .status.bad { color: var(--bad); } .status.wait { color: var(--warn); }
+
+  button { font: inherit; color: var(--text); background: #12233d; border: 2px solid var(--accent); border-radius: 12px; cursor: pointer; }
+  button:hover { background: #18345a; } button:active { transform: scale(.97); }
+  button:disabled { opacity: .35; cursor: default; transform: none; }
+  .big { font-size: 30px; padding: 18px 44px; font-weight: 700; letter-spacing: .08em; }
+  .big.go { border-color: var(--go); color: var(--go); }
+
+  /* keypad */
+  .keypad { display: grid; grid-template-columns: repeat(3, 84px); gap: 10px; }
+  .keypad button { height: 72px; font-size: 32px; font-weight: 700; }
+  .keypad .send { border-color: var(--go); color: var(--go); font-size: 22px; }
+  .keypad .clr { border-color: var(--warn); color: var(--warn); font-size: 22px; }
+  .readout { min-width: 300px; font-size: 52px; text-align: center; padding: 14px 20px; border: 2px solid var(--line); border-radius: 12px;
+             background: #02060c; color: var(--go); letter-spacing: .15em; min-height: 92px; }
+
+  /* dials */
+  .dials { display: flex; gap: 26px; }
+  .dial { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .dial svg { width: 150px; height: 150px; cursor: pointer; }
+  .dial .row { display: flex; gap: 10px; }
+  .dial .row button { width: 64px; height: 56px; font-size: 28px; }
+  .dial .num { font-size: 34px; font-weight: 700; }
+
+  /* choices */
+  .choices { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .choices button { font-size: 28px; padding: 16px 30px; min-width: 150px; }
+
+  /* comms log */
+  .log { display: flex; flex-direction: column; min-height: 0; }
+  .log ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
+  .log li { padding: 8px 10px; border-left: 4px solid var(--line); background: #08101e; border-radius: 4px; }
+  .log li .t { color: var(--dim); font-size: 13px; margin-right: 6px; }
+  .log li.ok { border-color: var(--go); } .log li.bad { border-color: var(--bad); } .log li.out { border-color: var(--warn); } .log li.sys { border-color: var(--accent); }
+
+  /* full-screen cards (start / launch / complete) */
+  .screen { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(3,6,12,.94); z-index: 10; }
+  .screen .box { text-align: center; max-width: 900px; padding: 30px; }
+  .screen h2 { font-size: 54px; margin: 0 0 18px; color: var(--accent); letter-spacing: .1em; }
+  .screen p { font-size: 28px; line-height: 1.45; margin: 12px 0; }
+  .screen .evas { display: flex; gap: 24px; justify-content: center; margin-top: 30px; }
+  .screen .eva { border: 2px solid var(--line); border-radius: 16px; padding: 22px 30px; min-width: 300px; background: var(--panel); }
+  .screen .eva.done { border-color: var(--go); }
+  .screen .eva h3 { margin: 0 0 8px; font-size: 32px; }
+  .screen .eva p { font-size: 20px; margin: 4px 0 16px; color: var(--dim); }
+  .countdown { font-size: 220px !important; color: var(--warn) !important; margin: 0 !important; }
+  .hide { display: none !important; }
+  .stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .flash { animation: flash .6s 3; }
+  @keyframes flash { 50% { background: #3a0a10; } }
+</style>
+</head>
+<body>
+<svg class="stars" id="stars"></svg>
+
+<header>
+  <h1>MISSION CONTROL</h1>
+  <span class="mission" id="mission-name"></span>
+  <span class="clock mono" id="clock">T+ 00:00</span>
+  <span class="crew" id="crew"></span>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Life support</h2>
+    <div class="gauges">
+      <div class="gauge"><div class="tube"><div class="fill" id="g-o2"></div></div>O₂<span class="val mono" id="v-o2"></span></div>
+      <div class="gauge"><div class="tube"><div class="fill" id="g-pwr"></div></div>POWER<span class="val mono" id="v-pwr"></span></div>
+      <div class="gauge"><div class="tube"><div class="fill" id="g-sig"></div></div>SIGNAL<span class="val mono" id="v-sig"></span></div>
+    </div>
+    <div class="radar">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="95" fill="#03101c" stroke="#1e3a5f" stroke-width="2"/>
+        <circle cx="100" cy="100" r="62" fill="none" stroke="#1e3a5f"/><circle cx="100" cy="100" r="30" fill="none" stroke="#1e3a5f"/>
+        <line x1="5" y1="100" x2="195" y2="100" stroke="#1e3a5f"/><line x1="100" y1="5" x2="100" y2="195" stroke="#1e3a5f"/>
+        <g class="sweep"><path d="M100 100 L100 5 A95 95 0 0 1 167 33 Z" fill="rgba(57,224,122,.25)"/></g>
+        <circle id="blip" cx="130" cy="70" r="7" fill="#39e07a"><animate attributeName="opacity" values="1;.2;1" dur="1.5s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <div class="signal">ASTRONAUT: <b id="astro-status">STANDBY</b></div>
+  </section>
+
+  <section class="console">
+    <div class="panel tx">
+      <span class="label" id="tx-label">RADIO TO ASTRONAUT</span>
+      <span class="step mono" id="tx-step"></span>
+      <div class="text" id="tx-text">Standing by.</div>
+      <div class="hint" id="tx-hint"></div>
+    </div>
+    <div class="panel controls" id="controls"></div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="panel log">
+    <h2>Comms log</h2>
+    <ul id="log"></ul>
+  </section>
+</main>
+
+<div class="screen" id="screen"><div class="box" id="screen-box"></div></div>
+
+<script src="hunt.js"></script>
+<script>
+const H = window.HUNT || {};
+const EVAS = (H.mission && H.mission.evas) || [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- sound (made on the fly, no files) ----------
+let ac;
+function audio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+function tone(freq, dur = 0.12, type = "square", vol = 0.06, when = 0) {
+  try {
+    const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+function staticBurst(dur = 0.35) {
+  try {
+    const a = audio(), n = a.sampleRate * dur, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 0.05; s.buffer = b; s.connect(g).connect(a.destination); s.start();
+  } catch (e) {}
+}
+const sfx = {
+  key: () => tone(880, 0.05, "square", 0.04),
+  radio: () => { staticBurst(0.25); tone(1200, 0.08, "sine", 0.08, 0.28); tone(1600, 0.1, "sine", 0.08, 0.38); },
+  good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.09, i * 0.1)),
+  bad: () => { staticBurst(0.5); tone(160, 0.35, "sawtooth", 0.06); },
+  alarm: () => [0, 0.3, 0.6, 0.9].forEach(w => { tone(700, 0.15, "square", 0.07, w); tone(500, 0.15, "square", 0.07, w + 0.15); }),
+  tick: () => tone(1000, 0.04, "sine", 0.05),
+  launch: () => { for (let i = 0; i < 20; i++) tone(80 + i * 30, 0.15, "sawtooth", 0.04, i * 0.05); }
+};
+
+// ---------- state ----------
+const done = new Set(JSON.parse(safeGet("mc-done") || "[]"));
+let eva = null, stepIdx = 0, startTime = null, o2 = 100, pwr = 100, sig = 92, entry = "", timers = [], stepTimers = [];
+function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+const fill = s => String(s ?? "").replace(/\{(\w+)\}/g, (m, k) =>
+  k === "astronaut" ? eva?.astronaut : k === "control" ? eva?.control : k === "landmark" ? cur()?.landmark : k === "value" ? lastValue : m);
+let lastValue = "";
+const cur = () => eva && eva.steps[stepIdx];
+const clearStepTimers = () => { stepTimers.forEach(clearInterval); stepTimers = []; };
+const clearTimers = () => { clearStepTimers(); timers.forEach(clearInterval); timers = []; };
+
+function log(text, cls = "") {
+  const li = document.createElement("li");
+  const t = startTime ? fmt((Date.now() - startTime) / 1000) : "--:--";
+  li.className = cls; li.innerHTML = `<span class="t mono">${t}</span>${esc(text)}`;
+  $("log").prepend(li);
+}
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function status(text, cls = "") { $("status").textContent = text; $("status").className = "status " + cls; }
+
+function gauges() {
+  [["o2", o2], ["pwr", pwr], ["sig", sig]].forEach(([k, v]) => {
+    $("g-" + k).style.height = v + "%";
+    $("g-" + k).style.background = v > 50 ? "var(--go)" : v > 30 ? "var(--warn)" : "var(--bad)";
+    $("v-" + k).textContent = Math.round(v) + "%";
+  });
+}
+
+// ---------- screens ----------
+function showScreen(html) { $("screen-box").innerHTML = html; $("screen").classList.remove("hide"); }
+function hideScreen() { $("screen").classList.add("hide"); }
+
+function home() {
+  clearTimers(); keyHandler = null; eva = null; startTime = null; entry = "";
+  $("crew").innerHTML = ""; $("clock").textContent = "T+ 00:00"; $("astro-status").textContent = "STANDBY";
+  if (!EVAS.length) return showScreen(`<h2>NO MISSION LOADED</h2><p>Couldn't read the mission from hunt.js in this folder.</p>`);
+  showScreen(`
+    <h2>🚀 ${esc(H.title || "Mission Control")}</h2>
+    <p>Choose your spacewalk. You need the launch code from your clue card.</p>
+    <div class="evas">${EVAS.map((e, i) => `
+      <div class="eva ${done.has(i) ? "done" : ""}">
+        <h3>${esc(e.name)} ${done.has(i) ? "✅" : ""}</h3>
+        <p>Astronaut: <b>${esc(e.astronaut)}</b><br>Mission Control: <b>${esc(e.control)}</b></p>
+        <button class="big" onclick="askLaunch(${i})">SELECT</button>
+      </div>`).join("")}
+    </div>`);
+}
+
+function askLaunch(i) {
+  audio(); sfx.key();
+  const e = EVAS[i];
+  if (!e.launchCode) return briefing(i);
+  entry = "";
+  showScreen(`
+    <h2>${esc(e.name)}</h2>
+    <p>Enter the launch code.</p>
+    <div style="display:flex;gap:30px;justify-content:center;align-items:center;margin-top:20px">
+      <div class="readout mono" id="lc-read"></div>
+      ${keypadHtml("lc")}
+    </div>
+    <p class="status" id="lc-status"></p>
+    <p><button onclick="home()">◀ Back</button></p>`);
+  bindKeypad("lc", v => {
+    if (v === String(e.launchCode)) { sfx.good(); briefing(i); }
+    else { sfx.bad(); entry = ""; $("lc-read").textContent = ""; $("lc-status").textContent = "ACCESS DENIED. Check your clue card."; $("lc-status").className = "status bad"; }
+  });
+}
+
+function briefing(i) {
+  keyHandler = null; eva = EVAS[i]; stepIdx = 0;
+  $("crew").innerHTML = `Astronaut <b>${esc(eva.astronaut)}</b><br>Control <b>${esc(eva.control)}</b>`;
+  showScreen(`
+    <h2>${esc(eva.name)}: SUIT UP</h2>
+    <p>🧑‍🚀 <b>${esc(eva.astronaut)}</b>, you are the ASTRONAUT. Take a walkie-talkie to <b>${esc(eva.area || "the spacewalk zone")}</b>.</p>
+    <p>🖥️ <b>${esc(eva.control)}</b>, you are MISSION CONTROL. Stay at this screen. Read the yellow box to your astronaut over the radio.</p>
+    <p>Radio check: Mission Control says <b>"Radio check!"</b> Astronaut says <b>"Loud and clear!"</b></p>
+    <p style="margin-top:30px"><button class="big go" onclick="countdown()">RADIO CHECK OK: LAUNCH!</button></p>`);
+}
+
+function countdown() {
+  let n = 3;
+  const draw = () => showScreen(`<h2>${esc(eva.name)}</h2><p class="countdown mono">${n}</p>`);
+  draw(); sfx.tick();
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) { draw(); sfx.tick(); }
+    else { clearInterval(t); sfx.launch(); hideScreen(); begin(); }
+  }, 1000);
+  timers.push(t);
+}
+
+function begin() {
+  startTime = Date.now(); o2 = 100; pwr = 100; sig = 92; $("log").innerHTML = "";
+  log(`${eva.name} started. ${eva.astronaut} is outside.`, "sys");
+  $("astro-status").textContent = "ON SPACEWALK";
+  timers.push(setInterval(() => {
+    $("clock").textContent = "T+ " + fmt((Date.now() - startTime) / 1000);
+    o2 = Math.max(35, o2 - 0.25); pwr = Math.max(40, pwr - 0.1);
+    sig = Math.min(100, Math.max(55, sig + (Math.random() * 8 - 4)));
+    gauges();
+  }, 1000));
+  gauges(); showStep();
+}
+
+function finish() {
+  clearTimers(); done.add(EVAS.indexOf(eva)); safeSet("mc-done", JSON.stringify([...done]));
+  $("astro-status").textContent = "RETURNING";
+  log(`${eva.name} complete!`, "ok");
+  showScreen(`
+    <h2>✅ ${esc(eva.name)} COMPLETE</h2>
+    <p>Mission time: <b class="mono">${fmt((Date.now() - startTime) / 1000)}</b></p>
+    <p>Astronaut ${esc(eva.astronaut)}, return to base with the sample capsule.</p>
+    <p>Open it <b>together</b>. Your next clue is inside!</p>
+    <p style="margin-top:30px"><button class="big" onclick="home()">BACK TO BASE</button></p>`);
+  sfx.good();
+}
+
+// ---------- steps ----------
+function showStep() {
+  clearStepTimers();
+  const s = cur(); if (!s) return finish();
+  entry = ""; lastValue = ""; status("");
+  $("tx-step").textContent = `STEP ${stepIdx + 1} / ${eva.steps.length}`;
+  $("tx-label").textContent = s.type === "anomaly" ? "⚠ EMERGENCY: RADIO NOW" : `RADIO TO ${eva.astronaut.toUpperCase()}`;
+  $("tx-text").textContent = fill(s.say);
+  $("tx-hint").textContent = s.hint ? "🛈 " + fill(s.hint) : "";
+  log("Sent: " + fill(s.say), "out");
+  sfx.radio();
+  const c = $("controls"); c.className = "panel controls";
+  ({ code: keypadStep, observe: keypadStep, choice: choiceStep, dials: dialStep, anomaly: anomalyStep }[s.type] || keypadStep)(s, c);
+}
+
+function success(value) {
+  const s = cur(); lastValue = value ?? ""; keyHandler = null;
+  const msg = fill(s.reply || "Copy that!");
+  status("✔ " + msg, "ok"); log(msg, "ok"); sfx.good();
+  o2 = Math.min(100, o2 + 30); pwr = Math.min(100, pwr + 15); sig = 98; gauges();
+  $("controls").querySelectorAll("button").forEach(b => b.disabled = true);
+  setTimeout(() => { if (eva && cur() === s) { stepIdx++; showStep(); } }, 2600);
+}
+function garbled(value) {
+  status("✖ Signal garbled. Ask " + eva.astronaut + " to read it again.", "bad");
+  log(`Got "${value}". Doesn't match. Asked again.`, "bad");
+  sig = 45; gauges(); sfx.bad();
+  $("controls").classList.add("flash"); setTimeout(() => $("controls").classList.remove("flash"), 1900);
+}
+
+// keypad (also works with the real keyboard)
+function keypadHtml(id) {
+  return `<div class="keypad" id="${id}-pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join("")}
+    <button class="clr" data-k="C">CLEAR</button><button data-k="0">0</button><button class="send" data-k="S">SEND</button></div>`;
+}
+let keyHandler = null;
+function bindKeypad(id, onSend) {
+  entry = "";
+  const read = $(id + "-read"), draw = () => read.textContent = entry;
+  const press = k => {
+    if (k === "C") { entry = ""; sfx.key(); }
+    else if (k === "S") { if (entry) onSend(entry); return; }
+    else if (entry.length < 12) { entry += k; sfx.key(); }
+    draw();
+  };
+  $(id + "-pad").onclick = e => { const k = e.target.dataset.k; if (k) press(k); };
+  keyHandler = e => {
+    if (e.shiftKey) return;
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === "Enter") press("S");
+    else if (e.key === "Backspace" || e.key === "Escape") press("C");
+  };
+  draw();
+}
+function keypadStep(s, c) {
+  c.innerHTML = `<div class="readout mono" id="kp-read"></div>${keypadHtml("kp")}`;
+  bindKeypad("kp", v => {
+    if (s.code == null || v === String(s.code)) success(v); else { garbled(v); entry = ""; $("kp-read").textContent = ""; }
+  });
+}
+
+function choiceStep(s, c) {
+  keyHandler = null;
+  c.innerHTML = `<div class="choices">${s.options.map(o => `<button>${esc(o)}</button>`).join("")}</div>`;
+  c.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const v = b.textContent;
+    if (!s.answer || v === s.answer) success(v); else garbled(v);
+  });
+}
+
+function dialStep(s, c) {
+  keyHandler = null;
+  const target = String(s.code).split("").map(Number), vals = target.map(t => (t + 5) % 10);
+  c.innerHTML = `<div class="dials">${target.map((_, i) => `
+    <div class="dial"><svg viewBox="0 0 150 150" id="dial-${i}"></svg><span class="num mono" id="dn-${i}">0</span>
+      <div class="row"><button data-i="${i}" data-d="-1">◀</button><button data-i="${i}" data-d="1">▶</button></div></div>`).join("")}</div>`;
+  const draw = i => {
+    const a = vals[i] * 36 - 90, r = a * Math.PI / 180;
+    const ticks = Array.from({ length: 10 }, (_, n) => { const t = (n * 36 - 90) * Math.PI / 180;
+      return `<text x="${75 + 58 * Math.cos(t)}" y="${80 + 58 * Math.sin(t)}" text-anchor="middle" font-size="15" fill="#7f9bbd">${n}</text>`; }).join("");
+    $("dial-" + i).innerHTML = `<circle cx="75" cy="75" r="70" fill="#03101c" stroke="#1e3a5f" stroke-width="3"/>${ticks}
+      <circle cx="75" cy="75" r="38" fill="#12233d" stroke="#4cc3ff" stroke-width="3"/>
+      <line x1="75" y1="75" x2="${75 + 36 * Math.cos(r)}" y2="${75 + 36 * Math.sin(r)}" stroke="#ffb020" stroke-width="6" stroke-linecap="round"/>`;
+    $("dn-" + i).textContent = vals[i];
+  };
+  const turn = (i, d) => {
+    vals[i] = (vals[i] + d + 10) % 10; draw(i); sfx.key();
+    if (vals.every((v, j) => v === target[j])) success(vals.join(" · "));
+  };
+  target.forEach((_, i) => { draw(i); $("dial-" + i).onclick = () => turn(i, 1); $("dial-" + i).oncontextmenu = e => { e.preventDefault(); turn(i, -1); }; });
+  c.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => turn(+b.dataset.i, +b.dataset.d));
+}
+
+function anomalyStep(s, c) {
+  keyHandler = null; sfx.alarm(); sig = 40; gauges();
+  let left = s.seconds || 10;
+  c.innerHTML = `<div style="text-align:center"><div class="readout mono" id="an-read" style="color:var(--bad)">${left}</div>
+    <p style="margin:18px 0 0"><button class="big go" id="an-btn" disabled>ALL CLEAR</button></p></div>`;
+  status("Count down out loud with your astronaut!", "wait");
+  const t = setInterval(() => {
+    left--; $("an-read").textContent = Math.max(0, left); sfx.tick();
+    if (left <= 0) { clearStepTimers(); $("an-btn").disabled = false; $("an-read").style.color = "var(--go)"; status("Press ALL CLEAR, then tell your astronaut!", "wait"); }
+  }, 1000);
+  stepTimers.push(t);
+  $("an-btn").onclick = () => success();
+}
+
+// ---------- keys ----------
+document.addEventListener("keydown", e => {
+  if (e.shiftKey && e.key.toUpperCase() === "R") { e.preventDefault(); home(); return; }
+  if (e.shiftKey && e.key.toUpperCase() === "C") { e.preventDefault(); done.clear(); safeSet("mc-done", "[]"); home(); return; }
+  if (e.shiftKey && e.key.toUpperCase() === "S" && eva && startTime) { e.preventDefault(); log("Step skipped by flight director.", "sys"); stepIdx++; showStep(); return; }
+  if (keyHandler) keyHandler(e);
+});
+
+// ---------- starfield ----------
+(() => {
+  const w = innerWidth, h = innerHeight;
+  $("stars").setAttribute("viewBox", `0 0 ${w} ${h}`);
+  $("stars").innerHTML = Array.from({ length: 140 }, () =>
+    `<circle cx="${Math.random() * w}" cy="${Math.random() * h}" r="${Math.random() * 1.4 + .3}" fill="#fff" opacity="${Math.random() * .6 + .2}"/>`).join("");
+})();
+
+$("mission-name").textContent = H.title || "";
+gauges();
+home();
+</script>
+</body>
+</html>

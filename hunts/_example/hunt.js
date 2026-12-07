@@ -23,6 +23,10 @@
 // Hunt-level `bigLetters` (optional): e.g. { letters: "TV", width: 2, height: 3 } prints each letter
 //   at that exact size in inches on a "Props" page (for letters hidden under cups, on doors, etc.).
 //
+// Hunt-level `mission` (optional): spacewalks run on the computer by a mission-control.html copied
+//   into the hunt folder. See hunts/2026-12-13-space-mission/hunt.js for the documented format.
+//   print.html prints a beacon card for every step with `landmark` + `show`, and a spacewalk checklist.
+//
 // ADDING A STOP AFTER CARDS ARE PRINTED: append it at the end. Inserting one in the middle renumbers
 // every later card. Use the "only #" box in print.html to print just the new card.
 window.HUNT = {

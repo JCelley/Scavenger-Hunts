@@ -80,6 +80,13 @@
   .letter { border: 1px dashed #9a9aa2; break-inside: avoid; }
   .letter svg { display: block; width: 100%; height: 100%; }
   .toolbar input[type=text] { font: inherit; width: 90px; padding: 3px 6px; }
+  .beacons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25in; margin-top: 16px; }
+  .beacon { border: 1px dashed #9a9aa2; height: 2.9in; padding: 0.15in; display: flex; flex-direction: column; break-inside: avoid; }
+  .beacon .bt { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .beacon .bs { flex: 1; display: grid; place-items: center; text-align: center; font-family: "Arial Black", "Segoe UI Black", Arial, sans-serif;
+                font-size: 54px; line-height: 1.1; white-space: pre-line; }
+  .beacon .bs.long { font-size: 30px; }
+  .beacon .bh { text-align: center; font-size: 15px; font-weight: 700; letter-spacing: .3em; }
 </style>
 </head>
 <body>
@@ -123,7 +130,7 @@ function buildCards(hunt) {
     }));
     kids.forEach(k => last[k] = stop);
   });
-  const ends = [...new Set([last.cooper, last.dahlia])];
+  const ends = [...new Set([last.cooper, last.dahlia])].filter(Boolean);
   return { cards, prizeAt: ends.map(s => `${s.place} — ${s.spot || "(spot not set)"}`) };
 }
 
@@ -134,6 +141,8 @@ function render(hunt) {
   const starts = cards.filter(c => !c.hideAt);
   const hidden = cards.filter(c => c.hideAt);
   const hasSplit = hunt.stops.some(s => s.track && s.track !== "both");
+  const evas = hunt.mission?.evas || [];
+  const oneLine = t => String(t ?? "").replace(/\s*\n\s*/g, " ");
 
   // --- setup sheet (grown-up) ---
   const setup = `
@@ -158,6 +167,16 @@ function render(hunt) {
             ${c.stop.travel ? `<div class="note">🚗 ${esc(c.stop.travel)}</div>` : ""}</td></tr>`).join("")}
       <tr><td class="box"><span></span></td><td class="num">🏆</td><td>${prizeAt.map(esc).join("<br>")}</td><td><b>${esc(hunt.prize || "Prize")}</b></td></tr>
     </table>
+
+    ${evas.length ? `<h2>Spacewalks</h2>
+    <p class="note">Run them on the computer: open <b>hunts/${esc(id)}/mission-control.html</b> in Chrome and press F11. Print the beacons from the Props page.
+      Grown-up keys: Shift+R = back to start, Shift+S = skip a stuck step, Shift+C = clear the ✅ ticks from practice runs.</p>
+    ${evas.map((e, ei) => `<table style="margin-bottom:10px">
+      <tr><th></th><th colspan="3">${esc(e.name)} · astronaut ${esc(e.astronaut)} in ${esc(e.area || "")} · Mission Control ${esc(e.control)} · launch code <b>${esc(e.launchCode || "none")}</b></th></tr>
+      ${e.steps.map((st, si) => st.landmark ? `<tr><td class="box"><span></span></td><td class="num">${ei + 1}.${si + 1}</td><td>${esc(st.landmark)}</td>
+        <td>${st.capsule ? `Sample capsule with the <b>SAMPLE CAPSULE ${esc(st.code)}</b> label taped on. The next clue card goes inside (see hiding checklist).` : `Beacon card <b>${ei + 1}.${si + 1}</b>`}</td></tr>`
+        : `<tr><td></td><td class="num">${ei + 1}.${si + 1}</td><td colspan="2" class="note">${esc(st.type === "anomaly" ? "Emergency drill" : "Question over the radio")}, nothing to set up</td></tr>`).join("")}
+    </table>`).join("")}` : ""}
 
     <h2>Answer key</h2>
     <table>
@@ -193,12 +212,19 @@ function render(hunt) {
 
   // --- props: big letters printed at an exact size ---
   const bl = hunt.bigLetters;
-  const props = bl?.letters ? `
+  const beaconHtml = evas.flatMap((e, ei) => e.steps.map((st, si) => st.landmark && st.show ? `
+      <div class="beacon">
+        <div class="bt"><span>${esc(e.name)} · ${ei + 1}.${si + 1}</span><span>${esc(st.landmark)}</span></div>
+        <div class="bh">${st.capsule ? "" : "BEACON"}</div>
+        <div class="bs ${oneLine(st.show).length > 10 ? "long" : ""}">${esc(st.show)}</div>
+      </div>` : "")).join("");
+  const props = (bl?.letters || beaconHtml) ? `
   <section class="page" data-sheet="props">
     <span class="for">Grown-up only</span>
     <h1>Props</h1>
-    <p class="sub">Cut on the dashed lines. Each letter is ${bl.width || 2}" × ${bl.height || 3}". Print at 100% / "Actual size".</p>
-    <div class="letters">${[...bl.letters].map(ch => `
+    <p class="sub">Cut on the dashed lines.${bl?.letters ? ` Each letter is ${bl.width || 2}" × ${bl.height || 3}". Print at 100% / "Actual size".` : ""}</p>
+    ${beaconHtml ? `<div class="beacons">${beaconHtml}</div>` : ""}
+    <div class="letters">${[...(bl?.letters || "")].map(ch => `
       <div class="letter" style="width:${bl.width || 2}in;height:${bl.height || 3}in">
         <svg viewBox="0 0 200 300" preserveAspectRatio="none"><text x="100" y="278" text-anchor="middle" textLength="176" lengthAdjust="spacingAndGlyphs"
           font-family="Arial Black, Segoe UI Black, Arial, sans-serif" font-weight="900" font-size="350">${esc(ch)}</text></svg>

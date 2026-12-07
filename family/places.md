@@ -28,9 +28,21 @@ Props or setups the grown-up can reuse.
 - ★ Outdoor sink
 - ★ Screened-in porch swing (room for the Nerf shoot)
 
+### Backyard (spacewalk landmarks)
+- Carriage house porch, behind a post
+- Under the tree swing
+- By the backyard hose
+- Under the slide
+
+### Front yard (spacewalk landmarks)
+- Blue spruce, under the rock
+- Mailbox
+- By the front hose
+- Under the bench swing
+
 ## The car
 - _(none yet)_
 
 ## Away from home (travel legs)
 Note how to get there, and who or what holds the clue if a card can't be left out (e.g. "Grandma holds it", "taped under the bench").
-- _(none yet)_
+- Red White and Blue Park
